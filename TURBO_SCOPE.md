@@ -1,11 +1,13 @@
 # Turbo execution for the 1.4 harness — scope
 
-**Status:** investigation only, nothing is in the image yet. The research was done
-against the Scratch 1.4 source (`src/Scratch.changes` in
-`scratchfoundation/Scratch_1.4`) and TurboWarp's `scratch-vm` fork. No Squeak VM
-could run in the research container, so every claim about the *running* image is
-marked **probe** and should be confirmed with the probes in §7 before any code
-lands.
+**Status:** T0–T3 are implemented in `image/39b_turbo.st`,
+`image/39c_virtual_clock.st`, `image/39d_fast_reporters.st`, the rail's
+**Turbo** button and `tools/ai_control.py turbo` / `run` (§9). They have **not
+been run in an image yet**: the research container has no Squeak VM, so the
+code was written against the Scratch 1.4 source (`src/Scratch.changes` in
+`scratchfoundation/Scratch_1.4`) and checked statically only. Run the §7 probes
+and the §9 live checklist before relying on it. T4 (segment compiler) is not
+started.
 
 **Goal:** run projects much faster than stock 1.4 (TurboWarp-like), **without
 changing what a project computes**. Speed is a means; accuracy of execution is the
@@ -481,3 +483,93 @@ Keep each one on a single line, per HANDOFF.
 | `tools/ai_control.py` | `turbo`, `run` (headless virtual-clock run + snapshot), `trace` |
 | `tools/trace_diff.py` | §6 diff matrix |
 | rail | Turbo toggle (release image too) |
+
+---
+
+## 9. Implementation (T0–T3)
+
+Load order: `39b` → `39c` → `39d`, after `39_ui_reload.st` and before
+`40_release_image.st` (in `00_bootstrap.st` and `tools/make_release_image.ps1`).
+
+| Tier | Where | What it does |
+|---|---|---|
+| T0 | `39b`, `36` (rail), `ai_control.py turbo` | `AIHarness turbo:` sets `blockHighlightMSecs` 0/1. A **Turbo on / Turbo off** button sits between Undo and Send. A wrapper on `installNewProject:` keeps turbo on across project open and New. The Edit menu's single-stepping menu still works, and the button label shows the live setting. |
+| T1 | `39b` | `stepProcessesTurbo` override: 20 ms slice (`turbo slice N`). The slice ends early when every process is waiting and no timed block is due before the slice ends. When-condition hats are polled before every round in the slice. `runStepFor:`/`stopOtherScripts` keep the current process in `AITurbo` instead of a global. |
+| T2 | `39c`, `ai_control.py run` | `AITurbo clockMSecs` behind every timed block, the timer and play-sound-until-done. The virtual clock adds `1000/fps` ms per round (`turbo virtual on --fps 30` interactively). `runHeadless:` does the headless run with seeded `pick random`, scripted keys, snapshots and a PNG. |
+| T3 | `39d` | `aiFastValue:` computes a whole argument tree in one recursive call when it has no special forms or timed blocks. It's on only in turbo and on by default (`turbo fast off`), and hooked into `evaluateNextArgument`, `doIf`, `doIfElse`, `doRepeat`. |
+
+All state is in one `AIHarnessTurboState` held by the global `AITurbo`. The
+turbo on/off switch itself is still `ScratchProcess blockHighlightMSecs`, so the
+stock menu and the harness agree.
+
+### Commands
+
+```text
+python tools\ai_control.py turbo on | off | toggle | status
+python tools\ai_control.py turbo slice 16
+python tools\ai_control.py turbo fast off
+python tools\ai_control.py turbo virtual on --fps 30
+python tools\ai_control.py run --rounds 900 --fps 30 --seed 1 --keys "30:space,60:+right,120:-right" --every 300 --png C:\tmp\stage.png
+python tools\ai_control.py run --rounds 300 --compare
+```
+
+`run --compare` saves the project to a temporary `.sb` file and reopens that
+copy before each run, because the 1.4 green flag doesn't reset variables, lists
+or sprites. It runs the same rounds, seed and keys twice. The first run is
+stock normal mode (the reference interpreter, with per-command redraws and fast
+reporters off); the second is the candidate (`--mode turbo`, fast reporters
+unless `--no-fast`). It diffs every checkpoint and exits 1 on any difference.
+That is the §6 diff test, applied to a whole project state instead of a
+per-round trace.
+
+### Decisions made while implementing
+
+- **Fast reporters only in turbo.** Normal mode stays byte-for-byte stock,
+  because it's the reference for `--compare` and it redraws/highlights per
+  reporter.
+- **Eligibility is checked before evaluating.** A tree is computed entirely by
+  the fast path or entirely by the interpreter. A partial fast evaluation that
+  fell back halfway would draw `pick random` twice.
+- **Idle exit counts timed waits as waiting only when they aren't due inside
+  the slice.** A `wait 0` or `wait 0.01` loop keeps turbo throughput, and a
+  `wait 1` no longer busy-spins the CPU.
+- **Headless round order mirrors `ScratchFrameMorph step`:** when hats, key
+  events, then the round. The clock ticks at the start of the round in every
+  mode.
+- **A headless run is capped at 60 s wall time** and refreshes the dev
+  server's heartbeat while it runs. A plain `run` leaves the project stopped
+  in its end state; `--compare` reopens the saved copy at the end.
+
+### Known gaps
+
+- Mouse position and button are not scripted; `ask and wait` waits for real
+  input. Runs using either are not deterministic.
+- Plain `play sound` still starts audio in headless runs.
+- With fast reporters, an error in a reporter outlines the owning command
+  rather than the reporter.
+- Switching clocks restarts the timer and ends timed blocks in flight. Switch
+  while the project is stopped.
+- Reloading `31_block_gaps.st` or `29_clean_image.st` after these files
+  undoes their overrides of `runStepFor:`, `stopOtherScripts`, `keyPressed:`
+  and `handleDevCommand:`. Reload 39b–39d afterwards.
+
+### Live checklist (dev image)
+
+1. `python tools\ai_control.py bootstrap` (or load 36, 39b, 39c, 39d) logs
+   `39b turbo loaded`, `39c virtual clock loaded`, `39d fast reporters loaded`,
+   and `turbo status` answers `turbo=off highlight=1 slice=20 fast=on ...`.
+2. The rail shows **Turbo off** between Undo and Send. Click it: **Turbo on**,
+   and `turbo status` agrees. File → New keeps it on.
+3. Pick a project with a `forever { move 1; turn 1 }` sprite and a pen. In
+   turbo it should run many times faster with smooth (not 10 fps) redraws. A
+   project whose loops all `wait 1` should leave the CPU mostly idle.
+4. Key hats and `key pressed?` respond with no visible lag in turbo.
+5. `run --rounds 300 --compare` on: the square example, a clone spawner, a
+   `broadcast and wait` fan-out, a `repeat until` with `pick random`, a
+   `touching color` collision, and a `timer` hat. All should print
+   `identical`, with a speedup line.
+6. `run --rounds 90 --fps 30 --png ...` on a 3-second `glide` ends exactly at
+   the glide target; `timer` reads `3.0` at round 90.
+7. Rebuild the release image. The Turbo button works there, and there's still
+   no control server.
+

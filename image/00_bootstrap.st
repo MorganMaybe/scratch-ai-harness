@@ -57,6 +57,9 @@ is the one that works and is kept."
         ''38_bridge_usage_ui.st''
         ''37_chat_dock.st''
         ''39_ui_reload.st''
+        ''39b_turbo.st''
+        ''39c_virtual_clock.st''
+        ''39d_fast_reporters.st''
         ''40_release_image.st'').
     bsFailures := OrderedCollection new.
     bsFiles do: [:bsName |

@@ -67,6 +67,10 @@ try {
         "22_dev_config.st",
         "38_bridge_usage_ui.st",
         "29_clean_image.st",
+        "36_chat_ui_scratch.st",
+        "39b_turbo.st",
+        "39c_virtual_clock.st",
+        "39d_fast_reporters.st",
         "40_release_image.st"
     )
     foreach ($releaseFile in $releaseFiles) {

@@ -569,9 +569,70 @@ tab pane in the normal submorph pass and draw it after the frame."
     sendButton target: (Smalltalk at: #AIHarness).
     sendButton width: 76; height: 22.
     chatPage addMorph: sendButton.
+    self ensureTurboButton.
     ^ self' classified: 'initialization'.
 
 "--- layout ---------------------------------------------------------------"
+"Turbo toggle (dev and release), in the chat page button row between Undo
+and Send. It shows the live setting (ScratchProcess blockHighlightMSecs = 0)
+as its label rather than a pressed look, because ResizableToggleButton2 turns
+itself off after the action runs. AIHarness turbo: lives in 39b_turbo.st,
+which loads after this file, so the button reaches it through perform:."
+(Smalltalk at: #AIHarnessChatMorph) compile: 'ensureTurboButton
+    | button |
+    chatPage ifNil: [^ nil].
+    button := self valueOfProperty: #turboButton.
+    button ifNotNil: [^ button].
+    button := ScratchFrameMorph
+        buttonLabel: self turboButtonLabel
+        selector: #toggleTurboFromButton.
+    button target: self.
+    button width: 80; height: 22.
+    chatPage addMorph: button.
+    self setProperty: #turboButton toValue: button.
+    ^ button' classified: 'initialization'.
+
+(Smalltalk at: #AIHarnessChatMorph) compile: 'turboButtonLabel
+    | on |
+    on := [ScratchProcess blockHighlightMSecs = 0] ifError: [:e :r | false].
+    ^ on ifTrue: [''Turbo on'' localized] ifFalse: [''Turbo off'' localized]' classified: 'initialization'.
+
+(Smalltalk at: #AIHarnessChatMorph) compile: 'layoutTurboButtonAt: rowTop
+    | button left |
+    button := self ensureTurboButton.
+    button ifNil: [^ self].
+    left := self left + 10.
+    undoButton ifNotNil: [left := undoButton right + 6].
+    button position: left @ rowTop.
+    ^ self' classified: 'layout'.
+
+(Smalltalk at: #AIHarnessChatMorph) compile: 'layoutTurboButton
+    | button |
+    button := self valueOfProperty: #turboButton.
+    button ifNil: [^ self].
+    undoButton ifNil: [^ self].
+    ^ self layoutTurboButtonAt: undoButton top' classified: 'layout'.
+
+(Smalltalk at: #AIHarnessChatMorph) compile: 'refreshTurboButton
+    | button |
+    button := self valueOfProperty: #turboButton.
+    button ifNil: [^ self].
+    button label: self turboButtonLabel font: (ScratchFrameMorph getFont: #Button).
+    button width: 80; height: 22.
+    self layoutTurboButton.
+    button changed.
+    ^ self' classified: 'layout'.
+
+(Smalltalk at: #AIHarnessChatMorph) compile: 'toggleTurboFromButton
+    | harness |
+    harness := Smalltalk at: #AIHarness.
+    [harness perform: #toggleTurbo] ifError: [:e :r |
+        ScratchProcess blockHighlightMSecs:
+            (ScratchProcess blockHighlightMSecs = 0 ifTrue: [1] ifFalse: [0])].
+    self refreshTurboButton.
+    self status: self turboButtonLabel.
+    ^ self' classified: 'actions'.
+
 (Smalltalk at: #AIHarnessChatMorph) compile: 'fixLayout
     | pageLeft pageTop pageW pageH bg header |
     (tabPane isNil or: [chatPage isNil]) ifTrue: [^ self].
@@ -663,6 +724,7 @@ tab pane in the normal submorph pass and draw it after the frame."
         clearButton position: (pageLeft + 10) @ rowTop.
         undoButton ifNotNil: [
             undoButton position: (clearButton right + 6) @ rowTop]].
+    self layoutTurboButtonAt: rowTop.
     sendButton ifNotNil: [
         sendButton position: (pageLeft + pageW - 10 - sendButton width) @ rowTop].
 
