@@ -52,6 +52,20 @@ python tools\ai_control.py undo
 The mock scene adds a script to `Sprite1`. It goes through the real apply path
 without touching the network, so it's a good first check after a UI change.
 
+## Turbo accuracy check (dev image, no model)
+
+`ai_control.py run --compare` runs a project headless on the virtual clock
+twice, once on the stock interpreter (normal mode) and once in turbo with the
+fast reporter path, with the same seed and keys. It diffs project state at
+every checkpoint, and any difference is a bug in the faster tier:
+
+```powershell
+python tools\ai_control.py project-open C:\path\to\game.sb
+python tools\ai_control.py run --rounds 300 --every 30 --keys "20:space" --compare
+```
+
+The full live checklist for turbo is in [`TURBO_SCOPE.md`](TURBO_SCOPE.md) §9.
+
 ## Release-image checklist
 
 Run this before tagging a release, and after anything that touches

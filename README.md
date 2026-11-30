@@ -150,7 +150,16 @@ python tools\ai_control.py status
 python tools\ai_control.py send --async "make the hexagon bigger" --wait
 python tools\ai_control.py undo
 python tools\ai_control.py doctor
+python tools\ai_control.py turbo on                       # TurboWarp-style turbo
+python tools\ai_control.py run --rounds 300 --compare     # headless run, diffed against the stock interpreter
 ```
+
+Turbo mode (the **Turbo** button in the rail, or `turbo on`) runs whole
+scheduling rounds back to back without redrawing after every block. It keeps
+1.4's yield points and script order, so projects compute the same thing, only
+faster. `run` presses the green flag and runs a project headless on a virtual
+clock with scripted keys and a seeded `pick random`. See
+[TURBO_SCOPE.md](TURBO_SCOPE.md).
 
 Ports: 8765 is the chat bridge. 8767 is the dev control server. Never expose 8767. [SECURITY.md](SECURITY.md) explains why, and it's worth reading before you run the dev image anywhere that isn't your own desk. No idea why you’d do that but i feel the need to warn people.
 
