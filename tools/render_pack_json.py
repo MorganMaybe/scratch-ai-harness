@@ -1,7 +1,7 @@
 """Regenerate the JSON twins under the dialect examples in the context packs.
 
-The python fences in ``context/games.md``, ``context/clones.md`` and
-``context/scrolling.md`` are the canonical examples.  Each one is transpiled by
+The python fences in every pack listed in ``tools/pack_examples.py`` are the
+canonical examples.  Each one is transpiled by
 the same front end the model's replies go through and the resulting change
 object(s) are inserted as a JSON twin under a marker comment, so JSON mode and
 the docs cannot drift from the dialect.

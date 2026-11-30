@@ -17,6 +17,72 @@ import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
+#: Real library paths the context-pack SETUPs use, so the pack examples
+#: transpile and validate on a fresh clone too.
+_PACK_COSTUMES: tuple[str, ...] = (
+    "Animals/mouse1.png",
+    "Enemies/ghost1.png",
+    "GameItems/key1.png",
+    "Food/bananas1.png",
+    "Letters/Block/x.png",
+    "Letters/Block/o.png",
+    "UI/button.gif",
+    "Letters/Block/a.png",
+    "Letters/Block/b.png",
+    "Letters/Block/c.png",
+    "Letters/Block/d.png",
+    "Food/fortune_cookie.gif",
+    "Players/robot1.png",
+    "Enemies/monster1-a.png",
+    "Enemies/monster1-b.png",
+    "Transport/car1.png",
+    "Transport/car2.png",
+    "Players/gobo1.gif",
+    "UI/buttonPressed.gif",
+    "People/boy4-walking-a.gif",
+    "People/boy4-walking-b.gif",
+    "People/boy4-walking-c.gif",
+    "People/boy4-walking-d.gif",
+    "People/cassy-dancing-1.gif",
+    "People/cassy-dancing-2.gif",
+    "People/cassy-dancing-3.gif",
+    "People/cassy-dancing-4.gif",
+    "Players/girl1-standing.gif",
+    "People/boy2.gif",
+    "Players/womanwaving.png",
+    "Instruments/drum1.gif",
+    "Instruments/drum2.gif",
+    "Sports/beachball1.png",
+    "Sports/basketball.png",
+    "Sports/tennisball.png",
+    "Animals/rabbit1.png",
+    "Animals/fox1.png",
+    "Animals/dog2-a.png",
+    "Animals/dog2-b.png",
+    "Animals/dog2-c.png",
+    "Animals/butterfly2.png",
+    "Players/girl3-standing.gif",
+    "Clothing/hair1.gif",
+    "Clothing/hair2.gif",
+    "Clothing/sunglassF1.png",
+    "Clothing/sunglassF2.png",
+    "Clothing/sunglassF3.png",
+    "Clothing/sunglassF4.png",
+    "Clothing/partyhat1.png",
+    "Clothing/partyhat2.png",
+    "Clothing/partyhat3.png",
+    "Clothing/wizardhat.png",
+)
+_PACK_BACKDROPS: tuple[str, ...] = (
+    "Performance/spotlight-stage.jpg",
+    "Outdoors/school1.gif",
+    "Nature/forest.jpg",
+    "Indoors/hall.jpg",
+    "Indoors/chalkboard.jpg",
+    "Indoors/bedroom1.gif",
+    "Indoors/clothing-store.jpg",
+)
+
 
 def _write(path: Path, data: bytes = b"x") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -50,6 +116,11 @@ def _ensure_media_library(tmp_path_factory: pytest.TempPathFactory) -> None:
         "Letters/Auto/0.gif",
     ):
         _write(costumes / relative)
+    # Library files the context-pack examples use (tools/pack_examples.py).
+    for relative in _PACK_COSTUMES:
+        _write(costumes / relative)
+    for relative in _PACK_BACKDROPS:
+        _write(backdrops / relative)
     _write(backdrops / "Space/stars.gif")
     _write(backdrops / "Space/moon.jpg")
     _write(backdrops / "Nature/grass1.png")

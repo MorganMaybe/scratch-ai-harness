@@ -38,6 +38,22 @@ grids, collectibles), `games` (score/HUD, game over, platformer and
 flappy physics), `scrolling` (camera, parallax, tile maps), `pen-3d` (3D
 projection, meshes, pen/frame limits), `scenes` (title/menu/play/game-over
 screens driven by a global `scene` number and a `scene_changed` broadcast).
+Project-type packs - prefer the one matching what the user is making:
+`maze-topdown` (mazes, top-down movement, walls, keys, doors),
+`board-puzzle` (tic-tac-toe, memory cards, grids as lists, turns, win checks),
+`clicker-idle` (clicker economies, rising prices, income per second),
+`shooter-arcade` (aiming, cooldowns, bullet/enemy clones, waves, hit points),
+`racing` (car physics, pen tracks, laps, lap timers, rivals),
+`typing-reaction` (typing tests, reaction time, whack-a-mole, Simon),
+`animation` (cartoons, dances, music videos: a `broadcast_and_wait` timeline),
+`dialogue-story` (conversations, branching stories, chatbots, `ask` choices),
+`quiz` (question/answer lists, scoring, multiple choice, math practice),
+`music` (notes, drums, tempo, songs as lists, beat sequencers),
+`paint-art` (paint programs, palettes, mirror brushes, spirographs),
+`simulation` (gravity, bounces, orbits, populations, live graphs),
+`virtual-pet` (need meters, care buttons, moods), `ui-tools` (buttons,
+drag and drop, sliders, calculators, clocks), `dress-up` (clothing slots that
+follow a character, layers, random outfits).
 
 **Loaded packs show block examples in this dialect**, with the same function
 names and argument order as this reference. The JSON blocks you may see in the

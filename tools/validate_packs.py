@@ -1,7 +1,7 @@
 """Offline validation for the change-set examples in the context packs.
 
-Every ``python`` fence in ``context/games.md``, ``context/clones.md`` and
-``context/scrolling.md`` is canonical; the ``json`` fence under it is generated
+Every ``python`` fence in the packs listed in ``tools/pack_examples.py`` is
+canonical; the ``json`` fence under it is generated
 by ``tools/render_pack_json.py``. This tool extracts those generated twins,
 prepends the sprites/variables/lists the examples assume, and runs the result
 through ``validate_changeset`` + ``compile_changeset`` exactly like a real model
