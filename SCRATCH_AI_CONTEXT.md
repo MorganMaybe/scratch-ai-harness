@@ -54,10 +54,47 @@ Available packs:
   pages): a global `scene` number, one `scene_changed` broadcast, per-sprite
   show/hide and per-scene resets.
 
+Project-type packs (load the one that matches what the user is making):
+
+- `maze-topdown` — mazes, dungeons, top-down RPG movement: wall sprites,
+  move-test-undo collisions, keys, doors, patrolling ghosts.
+- `board-puzzle` — tic-tac-toe, connect four, memory/matching cards, sliding
+  puzzles: the board as a list, click-to-cell, turns, win checks.
+- `clicker-idle` — clicker/idle/tycoon economies: rising upgrade prices,
+  income per second, readable balances.
+- `shooter-arcade` — shooters: aiming, firing cooldowns, bullet and enemy
+  clones with hit points, waves, the bullet/enemy hit handshake.
+- `racing` — top-down cars: speed and friction, pen-drawn tracks, laps,
+  checkpoints, lap timers, a waypoint rival.
+- `typing-reaction` — typing tests, reaction-time tests, whack-a-mole,
+  Simon: random delays, `timer()` scoring, `ask`-based typing.
+- `animation` — cartoons, skits, music videos, dances: a director timeline of
+  `broadcast_and_wait` beats, walk cycles, fades, lip-sync.
+- `dialogue-story` — conversations, interactive and choose-your-own-adventure
+  stories, chatbots: dialogue from lists, the player's name, validated
+  choices, chapters.
+- `quiz` — quizzes, trivia, flash cards, math practice, multiple choice:
+  question/answer lists, literal `ask` prompts, scoring.
+- `music` — pianos, drum pads, songs, beat sequencers: note/drum blocks,
+  tempo, songs as lists, parallel parts.
+- `paint-art` — paint programs and generative pen art: mouse brushes,
+  palettes, sizes, eraser, mirror drawing, spirographs and spirals.
+- `simulation` — physics and nature models: gravity and bounces, orbits,
+  predator/prey populations, live graphs.
+- `virtual-pet` — tamagotchi-style pets: need meters on a clock, care
+  buttons, mood from meters, an ending.
+- `ui-tools` — apps and widgets: hover/press buttons, drag and drop, sliders,
+  calculators, clocks, stopwatches.
+- `dress-up` — dress-up and character creators: one sprite per clothing slot,
+  anchors that follow the character, layer order, random outfits.
+
 For example, a scrolling platformer request should load `scrolling`; a rotating
 cube or any other 3D scene should load `pen-3d`; a particle or bullet request,
 or any scene with a crowd of the same thing, should load `clones`; a title
-screen, menu, game over screen or "play again" should load `scenes`.
+screen, menu, game over screen or "play again" should load `scenes`. A maze
+should load `maze-topdown`, a quiz `quiz`, a piano or song `music`, and so on:
+when a project-type pack matches, prefer it, plus at most one of the
+structural packs (`clones`, `scenes`, `scrolling`) it needs.
 
 ## Sprite script detail (load on demand)
 
